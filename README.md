@@ -40,23 +40,24 @@ Important: Docker on your home computer does not automatically make the app avai
 ### Option 2: Supabase online database
 
 1. Create a Supabase project.
-2. Go to Database > Connect and copy the Session pooler connection string.
+2. Go to Database > Connect and copy the pooler connection strings.
 3. Copy `.env.example` to `.env.local`.
-4. Add your Supabase pooled connection string as `DATABASE_URL`.
-5. Set `MILK_APP_PASSWORD` to the private password you want for the dashboard.
-6. Install dependencies:
+4. Add your Supabase transaction pooler string as `DATABASE_URL`.
+5. Add your Supabase session pooler string as `DIRECT_URL`.
+6. Set `MILK_APP_PASSWORD` to the private password you want for the dashboard.
+7. Install dependencies:
 
 ```bash
 npm install
 ```
 
-7. Create the database tables:
+8. Create the database tables:
 
 ```bash
 npm run db:push
 ```
 
-8. Run the app:
+9. Run the app:
 
 ```bash
 npm run dev
@@ -64,7 +65,17 @@ npm run dev
 
 ## Deploy Online
 
-Deploy this folder to Vercel or Render, add the same `DATABASE_URL` and `MILK_APP_PASSWORD` environment variables there, and the dashboard will work from outside your home.
+Deploy this folder to Vercel or Render and add these environment variables. In Vercel/Render, paste the values without surrounding quotes.
+
+```text
+DATABASE_URL=postgresql://postgres.dqiojhqgsendsnntflxq:YOUR_URL_ENCODED_PASSWORD@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require
+DIRECT_URL=postgresql://postgres.dqiojhqgsendsnntflxq:YOUR_URL_ENCODED_PASSWORD@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require
+MILK_APP_PASSWORD=choose-a-private-dashboard-password
+```
+
+Important for Supabase passwords: if the password contains `@`, replace each `@` with `%40` in both database URLs. Do not paste `[YOUR-PASSWORD]`, brackets, or quotes into Vercel/Render.
+
+After changing environment variables, redeploy the app so the new values are used.
 
 Important: migrate your local Docker data to Supabase before switching the live website to Supabase. The app data is in these tables:
 
