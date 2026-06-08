@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowDownUp,
   Banknote,
   CalendarDays,
   Check,
@@ -88,6 +89,7 @@ type ReportRow = {
 };
 
 type CustomerFilter = "all" | "unpaid" | "paid";
+type CustomerSort = "name" | "due-desc" | "due-asc";
 type MonthFilter = "all" | string;
 
 const passwordKey = "milk-ledger-password";
@@ -170,6 +172,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"dashboard" | "ready">("dashboard");
   const [query, setQuery] = useState("");
   const [customerFilter, setCustomerFilter] = useState<CustomerFilter>("all");
+  const [customerSort, setCustomerSort] = useState<CustomerSort>("name");
   const [notice, setNotice] = useState<Notice | null>(null);
 
   useEffect(() => {
@@ -246,20 +249,26 @@ export default function Home() {
     return Array.from(months).sort((a, b) => b.localeCompare(a));
   }, [records, payments]);
 
-  const filteredSummaries = customerSummaries.filter(({ customer }) => {
-    const text = `${customer.name} ${customer.phone ?? ""} ${customer.address ?? ""}`.toLowerCase();
-    return text.includes(query.toLowerCase());
-  }).filter((row) => {
-    if (customerFilter === "unpaid") {
-      return row.monthDue > 0;
-    }
+  const filteredSummaries = useMemo(() => {
+    const filtered = customerSummaries
+      .filter(({ customer }) => {
+        const text = `${customer.name} ${customer.phone ?? ""} ${customer.address ?? ""}`.toLowerCase();
+        return text.includes(query.toLowerCase());
+      })
+      .filter((row) => {
+        if (customerFilter === "unpaid") {
+          return row.monthDue > 0;
+        }
 
-    if (customerFilter === "paid") {
-      return row.monthBill > 0 && row.monthDue <= 0;
-    }
+        if (customerFilter === "paid") {
+          return row.monthBill > 0 && row.monthDue <= 0;
+        }
 
-    return true;
-  });
+        return true;
+      });
+
+    return sortCustomerSummaries(filtered, customerSort);
+  }, [customerSummaries, customerFilter, customerSort, query]);
 
   const reportRows = useMemo(
     () => buildReportRows(readyCustomerIds, customers, records, payments, readyMonthFilter),
@@ -496,6 +505,14 @@ export default function Home() {
                       Paid
                     </button>
                   </div>
+                  <label className="monthPicker">
+                    <ArrowDownUp size={18} />
+                    <select value={customerSort} onChange={(event) => setCustomerSort(event.target.value as CustomerSort)}>
+                      <option value="name">Name A-Z</option>
+                      <option value="due-desc">Total due max</option>
+                      <option value="due-asc">Total due min</option>
+                    </select>
+                  </label>
                   <label className="searchBox">
                     <Search size={18} />
                     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search customer" />
@@ -532,6 +549,12 @@ export default function Home() {
             records={records.filter((record) => record.customer_id === selectedCustomer.id)}
             payments={payments.filter((payment) => payment.customer_id === selectedCustomer.id)}
             onClose={() => setSelectedCustomerId(null)}
+            onDeleted={() => {
+              setSelectedCustomerId(null);
+              setSelectedCustomerIds((current) => current.filter((id) => id !== selectedCustomer.id));
+              setReadyCustomerIds((current) => current.filter((id) => id !== selectedCustomer.id));
+              void loadLedger(password);
+            }}
             onRefresh={() => loadLedger(password)}
             onNotice={showNotice}
           />
@@ -568,6 +591,22 @@ function buildSummaries(customers: Customer[], records: MonthlyRecord[], payment
       };
     })
     .sort((a, b) => b.monthDue - a.monthDue || b.due - a.due);
+}
+
+function sortCustomerSummaries(rows: CustomerSummary[], sort: CustomerSort) {
+  return rows.slice().sort((a, b) => {
+    const nameOrder = a.customer.name.localeCompare(b.customer.name, undefined, { sensitivity: "base" });
+
+    if (sort === "due-desc") {
+      return b.due - a.due || nameOrder;
+    }
+
+    if (sort === "due-asc") {
+      return a.due - b.due || nameOrder;
+    }
+
+    return nameOrder;
+  });
 }
 
 function buildReportRows(
@@ -1075,6 +1114,7 @@ function CustomerModal({
   records,
   payments,
   onClose,
+  onDeleted,
   onRefresh,
   onNotice
 }: {
@@ -1083,6 +1123,7 @@ function CustomerModal({
   records: MonthlyRecord[];
   payments: Payment[];
   onClose: () => void;
+  onDeleted: () => void;
   onRefresh: () => void;
   onNotice: (tone: Notice["tone"], text: string) => void;
 }) {
@@ -1095,6 +1136,7 @@ function CustomerModal({
           records={records}
           payments={payments}
           onClose={onClose}
+          onDeleted={onDeleted}
           onRefresh={onRefresh}
           onNotice={onNotice}
         />
@@ -1109,6 +1151,7 @@ function CustomerDetail({
   records,
   payments,
   onClose,
+  onDeleted,
   onRefresh,
   onNotice
 }: {
@@ -1117,6 +1160,7 @@ function CustomerDetail({
   records: MonthlyRecord[];
   payments: Payment[];
   onClose: () => void;
+  onDeleted: () => void;
   onRefresh: () => void;
   onNotice: (tone: Notice["tone"], text: string) => void;
 }) {
@@ -1167,6 +1211,29 @@ function CustomerDetail({
     } catch (error) {
       onNotice("error", error instanceof Error ? error.message : "Could not update customer.");
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteCustomer() {
+    const confirmed = window.confirm(
+      `Delete ${customer.name}? This will also delete this customer's monthly records and payments.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await apiRequest("/api/customers", password, {
+        method: "DELETE",
+        body: JSON.stringify({ id: customer.id })
+      });
+      onNotice("success", "Customer deleted.");
+      onDeleted();
+    } catch (error) {
+      onNotice("error", error instanceof Error ? error.message : "Could not delete customer.");
       setBusy(false);
     }
   }
@@ -1374,6 +1441,10 @@ function CustomerDetail({
           <button className="primaryButton" disabled={busy} onClick={updateCustomer}>
             <Pencil size={18} />
             Update customer
+          </button>
+          <button className="dangerButton" disabled={busy} onClick={deleteCustomer}>
+            <Trash2 size={18} />
+            Delete customer
           </button>
         </div>
 

@@ -84,6 +84,7 @@ code {
 .statCard,
 .primaryButton,
 .secondaryButton,
+.dangerButton,
 .ghostButton,
 .iconButton,
 .miniButton,
@@ -233,6 +234,7 @@ label textarea {
 
 .primaryButton,
 .secondaryButton,
+.dangerButton,
 .ghostButton {
   justify-content: center;
   gap: 8px;
@@ -256,6 +258,18 @@ label textarea {
   border: 1px solid var(--line);
   background: white;
   color: var(--ink);
+}
+
+.dangerButton {
+  width: 100%;
+  border: 1px solid #ffd2cc;
+  background: #fff5f3;
+  color: var(--danger);
+  margin-top: 10px;
+}
+
+.dangerButton:hover {
+  background: #ffe8e3;
 }
 
 .ghostButton {
@@ -1073,11 +1087,12 @@ label textarea {
     flex: 1;
   }
 
-  .primaryButton,
-  .secondaryButton,
-  .ghostButton {
-    min-height: 44px;
-  }
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.ghostButton {
+  min-height: 44px;
+}
 
   .authHero {
     padding: 28px;

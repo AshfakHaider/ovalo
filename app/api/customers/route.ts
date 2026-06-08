@@ -68,3 +68,26 @@ export async function PATCH(request: NextRequest) {
 
   return NextResponse.json({ ok: true });
 }
+
+export async function DELETE(request: NextRequest) {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ message: "Set DATABASE_URL for your online PostgreSQL database." }, { status: 503 });
+  }
+
+  const auth = verifyDashboardPassword(request);
+  if (!auth.ok) {
+    return NextResponse.json({ message: auth.message }, { status: auth.status });
+  }
+
+  const body = (await request.json()) as { id: string };
+
+  if (!body.id) {
+    return NextResponse.json({ message: "Choose a customer to delete." }, { status: 400 });
+  }
+
+  await prisma.customer.delete({
+    where: { id: body.id }
+  });
+
+  return NextResponse.json({ ok: true });
+}
