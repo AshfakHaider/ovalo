@@ -794,7 +794,7 @@ function CustomerTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.customer.id} onClick={() => onSelect(row.customer.id)}>
-              <td className="selectCell" onClick={(event) => event.stopPropagation()}>
+              <td className="selectCell" data-label="Select" onClick={(event) => event.stopPropagation()}>
                 <input
                   aria-label={`Select ${row.customer.name}`}
                   checked={selectedIds.includes(row.customer.id)}
@@ -802,16 +802,16 @@ function CustomerTable({
                   type="checkbox"
                 />
               </td>
-              <td>
+              <td data-label="Customer">
                 <strong>{row.customer.name}</strong>
                 <small>{row.customer.phone || row.customer.address || "No contact saved"}</small>
               </td>
-              <td>{money(row.customer.rate)}/L</td>
-              <td>{numberFormat.format(row.monthLitres)} L</td>
-              <td>{money(row.monthBill)}</td>
-              <td>{money(row.monthPaid)}</td>
-              <td className={row.monthDue > 0 ? "dueCell" : "paidCell"}>{money(row.monthDue)}</td>
-              <td className={row.due > 0 ? "dueCell" : "paidCell"}>{money(row.due)}</td>
+              <td data-label="Rate">{money(row.customer.rate)}/L</td>
+              <td data-label="Milk">{numberFormat.format(row.monthLitres)} L</td>
+              <td data-label="Bill">{money(row.monthBill)}</td>
+              <td data-label="Paid">{money(row.monthPaid)}</td>
+              <td data-label="Due" className={row.monthDue > 0 ? "dueCell" : "paidCell"}>{money(row.monthDue)}</td>
+              <td data-label="Total due" className={row.due > 0 ? "dueCell" : "paidCell"}>{money(row.due)}</td>
             </tr>
           ))}
         </tbody>
@@ -880,14 +880,14 @@ function ReadyReport({
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.customer.id}>
-                    <td>
+                    <td data-label="Name">
                       <strong>{row.customer.name}</strong>
                       <small>{row.customer.phone || row.customer.address || "No contact saved"}</small>
                     </td>
-                    <td className="wrapCell">{row.monthlyQuantity}</td>
-                    <td className="wrapCell">{row.paidWithDates}</td>
-                    <td>{money(row.totalPaid)}</td>
-                    <td className={row.totalDue > 0 ? "dueCell" : "paidCell"}>{money(row.totalDue)}</td>
+                    <td data-label="Monthly quantity" className="wrapCell">{row.monthlyQuantity}</td>
+                    <td data-label="Paid with dates" className="wrapCell">{row.paidWithDates}</td>
+                    <td data-label="Total paid">{money(row.totalPaid)}</td>
+                    <td data-label="Total due" className={row.totalDue > 0 ? "dueCell" : "paidCell"}>{money(row.totalDue)}</td>
                   </tr>
                 ))}
               </tbody>

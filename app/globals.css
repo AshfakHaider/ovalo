@@ -468,6 +468,7 @@ input[type="checkbox"] {
 }
 
 tbody tr {
+  cursor: pointer;
   transition:
     background 160ms ease,
     transform 160ms ease;
@@ -804,6 +805,8 @@ label textarea {
 
   .navList {
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
   }
 
   .sidebarLogout {
@@ -830,8 +833,12 @@ label textarea {
 }
 
 @media (max-width: 760px) {
+  body {
+    overflow-x: hidden;
+  }
+
   .workspace {
-    padding: 18px;
+    padding: 14px;
   }
 
   .topbar,
@@ -839,6 +846,52 @@ label textarea {
   .sidebar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .sidebar {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .brand {
+    width: 100%;
+  }
+
+  .brandMark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand strong {
+    font-size: 17px;
+  }
+
+  .brand small {
+    font-size: 12px;
+  }
+
+  .navList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .navItem {
+    justify-content: center;
+    min-height: 46px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .sidebarLogout {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .topbar {
+    gap: 14px;
+    margin-bottom: 16px;
   }
 
   .topbarActions,
@@ -853,23 +906,157 @@ label textarea {
 
   .statusSwitch button {
     flex: 1;
+    min-width: 0;
   }
 
   h1 {
-    font-size: 28px;
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .panelHeader {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .customerFilters {
+    justify-content: stretch;
+  }
+
+  .customerFilters > *,
+  .topbarActions > *,
+  .monthPicker select,
+  .searchBox input {
+    min-width: 0;
   }
 
   .statsGrid,
-  .readySummary,
+  .readySummary {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+  }
+
+  .statCard {
+    min-height: 86px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .statCard > span {
+    width: 36px;
+    height: 36px;
+  }
+
+  .statCard small {
+    font-size: 12px;
+  }
+
+  .statCard strong {
+    font-size: 18px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
   .bulkGrid,
   .detailGrid,
   .formGrid {
     grid-template-columns: 1fr;
   }
 
+  .tableWrap {
+    overflow: visible;
+  }
+
+  table {
+    min-width: 0;
+  }
+
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  tbody tr {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 10px 24px rgba(21, 38, 31, 0.06);
+    overflow: hidden;
+  }
+
+  th,
+  td {
+    border-bottom: 0;
+    padding: 0;
+    white-space: normal;
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(92px, 38%) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding: 11px 12px;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  td:last-child {
+    border-bottom: 0;
+  }
+
+  td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  td strong,
+  td small {
+    text-align: right;
+  }
+
+  .selectCell {
+    width: auto;
+  }
+
+  .selectCell input {
+    justify-self: end;
+  }
+
+  .wrapCell {
+    max-width: none;
+    line-height: 1.45;
+  }
+
   .ledgerRow {
     grid-template-columns: 1fr;
     align-items: start;
+    gap: 8px;
   }
 
   .ledgerRow.editable {
@@ -877,7 +1064,19 @@ label textarea {
   }
 
   .rowActions {
-    justify-content: flex-start;
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .rowActions .miniButton,
+  .rowActions .iconButton {
+    flex: 1;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .ghostButton {
+    min-height: 44px;
   }
 
   .authHero {
@@ -889,11 +1088,50 @@ label textarea {
   }
 
   .modalOverlay {
-    padding: 10px;
+    align-items: stretch;
+    padding: 0;
   }
 
   .modalPanel {
-    max-height: calc(100vh - 20px);
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
     padding: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .workspace {
+    padding: 10px;
+  }
+
+  .navItem {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .statsGrid,
+  .readySummary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .statCard {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  td {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    text-align: left;
+  }
+
+  td strong,
+  td small {
+    text-align: left;
   }
 }
