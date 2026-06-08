@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Customer {
+  id        String          @id @default(cuid())
+  name      String          @unique
+  phone     String?
+  address   String?
+  rate      Float           @default(100)
+  notes     String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  records   MonthlyRecord[]
+  payments  Payment[]
+  ready     ReadyCustomer?
+
+  @@map("customers")
+}
+
+model MonthlyRecord {
+  id         String   @id @default(cuid())
+  customerId String
+  month      DateTime @db.Date
+  litres     Float    @default(0)
+  rate       Float    @default(100)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, month])
+  @@index([month])
+  @@map("monthly_records")
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  customerId  String
+  paymentDate DateTime @db.Date
+  amount      Float
+  note        String?
+  createdAt   DateTime @default(now())
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+model ReadyCustomer {
+  id         String   @id @default(cuid())
+  customerId String   @unique
+  createdAt  DateTime @default(now())
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("ready_customers")
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
+}

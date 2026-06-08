@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: milk-ledger-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: milk
+      POSTGRES_PASSWORD: milk_password
+      POSTGRES_DB: milk_ledger
+    volumes:
+      - milk_ledger_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U milk -d milk_ledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: milk-ledger-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://milk:milk_password@db:5432/milk_ledger?schema=public
+      DIRECT_URL: postgresql://milk:milk_password@db:5432/milk_ledger?schema=public
+      MILK_APP_PASSWORD: change-this-password
+    ports:
+      - "3000:3000"
+
+volumes:
+  milk_ledger_data:
